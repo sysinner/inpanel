@@ -3,6 +3,7 @@ var inCp = {
     base: "/in/",
     tplbase: "/in/cp/-/",
     api: "/in/v1/",
+    api2: "/in/v2/",
     debug: true,
     Zones: null,
     zone_id: null,
@@ -119,8 +120,7 @@ inCp.Boot = function (login_first) {
             "in/cp/js/pod-rep.js",
             "in/cp/js/app.js",
             "in/cp/js/app-spec.js",
-            "in/cp/js/res.js",
-            "in/cp/js/res-domain.js",
+            "in/cp/js/v2-service.js",
             "in/cp/js/config.js",
             //
             "hchart/hchart.js",
@@ -206,7 +206,8 @@ inCp.load_index = function () {
 
             valueui.url.eventRegister("app/index", inCpApp.Index, "incp-topbar-nav-menus");
             valueui.url.eventRegister("pod/index", inCpPod.Index, "incp-topbar-nav-menus");
-            valueui.url.eventRegister("res/index", inCpRes.Index, "incp-topbar-nav-menus");
+            // valueui.url.eventRegister("res/index", inCpRes.Index, "incp-topbar-nav-menus");
+            valueui.url.eventRegister("service/index", in2CpService.Index, "incp-topbar-nav-menus");
             valueui.url.eventRegister("ips/index", inpack.Index, "incp-topbar-nav-menus");
 
             valueui.url.eventHandler("pod/index", true);
@@ -317,6 +318,49 @@ inCp.ApiCmd = function (url, options) {
         valueui.utilx.ajax(inCp.api + options._zburl, options);
     } else {
         valueui.utilx.ajax(inCp.api + options._url, options);
+    }
+};
+
+inCp.Api2Cmd = function (url, options) {
+    var appcb = null;
+    if (options.callback) {
+        appcb = options.callback;
+    }
+    options._url = url.replace(/^\/|\s+$/g, "");
+
+    if (inCp.Zones && options.api_zone_id && inCp.zone_id && options.api_zone_id != inCp.zone_id) {
+        for (var i in inCp.Zones.items) {
+            if (
+                inCp.Zones.items[i].meta.id == options.api_zone_id &&
+                inCp.Zones.items[i].wan_api &&
+                inCp.Zones.items[i].wan_api.length > 10
+            ) {
+                options._zburl = "zonebound/" + options.api_zone_id + "/" + options._url;
+                break;
+            }
+        }
+    }
+
+    if (!options.timeout || options.timeout < 5000) {
+        options.timeout = 5000;
+    }
+
+    options.callback = function (err, data) {
+        if (err == "Unauthorized") {
+            return inCp.AlertUserLogin();
+        }
+        if (err && options._zburl) {
+            options._zburl = null;
+            valueui.utilx.ajax(inCp.api2 + options._url, options);
+        } else if (appcb) {
+            appcb(err, data);
+        }
+    };
+
+    if (options._zburl) {
+        valueui.utilx.ajax(inCp.api2 + options._zburl, options);
+    } else {
+        valueui.utilx.ajax(inCp.api2 + options._url, options);
     }
 };
 
@@ -859,3 +903,19 @@ inCp.HtmlVarDisplay = function (v, prefix) {
     }
     return "--";
 };
+
+
+inCp.Equal = function (a, b) {
+  return a == b;
+};
+
+inCp.NotEqual = function (a, b) {
+  return a != b;
+};
+
+inCp.GreaterThan = function (a, b) {
+  return a > b;
+};
+
+
+

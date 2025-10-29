@@ -22,7 +22,7 @@
       <li><a class="valueui-nav-item" href="#pod/index">Pods</a></li>
       <li><a class="valueui-nav-item" href="#app/index">Applications</a></li>
       <li><a class="valueui-nav-item" href="#ips/index">Packages</a></li>
-      <li><a class="valueui-nav-item" href="#res/index">Modules</a></li>
+      <li><a class="valueui-nav-item" href="#service/index">Services</a></li>
     </ul>
     <ul class="incp-nav incp-nav-right" id="incp-topbar-userbar"></ul>
     <ul class="incp-nav incp-nav-right">
